@@ -221,8 +221,11 @@ jobs:
     needs:
       - set-matrix
       - build-core-images
-    # core is skipped when unchanged; that must not skip this job
-    if: ${{ !cancelled() && needs.set-matrix.outputs.build_common == 'true' && contains(fromJSON('["success","skipped"]'), needs.build-core-images.result) }}
+      - merge-core-manifests
+    # Waits for the core merge so it pulls this run's core, not the previous one.
+    # Core build and merge are skipped when unchanged (merge always on PRs);
+    # that must not skip this job
+    if: ${{ !cancelled() && needs.set-matrix.outputs.build_common == 'true' && contains(fromJSON('["success","skipped"]'), needs.build-core-images.result) && contains(fromJSON('["success","skipped"]'), needs.merge-core-manifests.result) }}
     permissions:
       packages: write
       contents: read
